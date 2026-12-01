@@ -99,6 +99,9 @@ namespace ppb {
          */
         std::pair<std::vector<float_type>, double> operator()(const std::vector<float_type> &a,
                                                               const std::vector<float_type> &b) {
+            // commandBuffer() and computeCommandEncoder() return autoreleased objects; without a pool they pile up until exit
+            NS::AutoreleasePool *pool = NS::AutoreleasePool::alloc()->init();
+
             // Allocate result vector on the host
             std::vector<float_type> result(a.size(), 0.0);
 
@@ -145,6 +148,7 @@ namespace ppb {
             bufferA->release();
             bufferB->release();
             bufferResult->release();
+            pool->release();
             return std::make_pair(result, gpuTimeSeconds * 1e9);
         }
     };
