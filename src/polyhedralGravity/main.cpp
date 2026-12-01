@@ -38,7 +38,12 @@ void BM_obj(benchmark::State &state, Args &&...args) {
     std::vector<IndexArray3> Faces;
 
     auto args_tuple = std::make_tuple(std::move(args)...);
-    read_obj("../data/" + std::get<0>(args_tuple) + ".obj", Vertices, Faces);
+    const std::string filename = "../data/" + std::get<0>(args_tuple) + ".obj";
+    read_obj(filename, Vertices, Faces);
+    if (Faces.empty()) {
+        state.SkipWithError("No faces read from " + filename + ", run data/download_models.sh first");
+        return;
+    }
 
     const auto evaluable = create_gravity_evaluable(Vertices, Faces, 2.0);
 

@@ -300,6 +300,12 @@ def _normalize_report(json_data: dict, hardware: str) -> pd.DataFrame:
     # Drop aggregate rows (BigO / RMS / mean / stddev ...); we only want raw runs.
     if "run_type" in df.columns:
         df = df[df["run_type"] == "iteration"].copy()
+    # Drop runs that called SkipWithError (e.g. a missing mesh); they report 0 ns.
+    if "error_occurred" in df.columns:
+        failed = df["error_occurred"].notna()
+        for name, message in zip(df.loc[failed, "name"], df.loc[failed, "error_message"]):
+            logger.warning(f"Dropping {name}: {message}")
+        df = df[~failed].copy()
     if df.empty:
         return df
 
