@@ -182,7 +182,8 @@ namespace ppb {
 #ifndef PPB_MEASURE_ONLY_KERNEL
                 kernelTime += time;
 #endif
-                state.SetIterationTime(time);
+                // SetIterationTime takes seconds, time is in nanoseconds
+                state.SetIterationTime(time * 1e-9);
             }
 #ifndef PPB_MEASURE_ONLY_KERNEL
             state.counters["kernel_time"] = benchmark::Counter(kernelTime, benchmark::Counter::kAvgIterations);
