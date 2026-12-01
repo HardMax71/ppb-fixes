@@ -75,7 +75,7 @@ namespace ppb {
 
             std::vector<FloatType> result(size);
             CHECK(cuMemcpyDtoH(result.data(), devC.ptr, sizeof(FloatType) * size));
-            return {result, 0};
+            return {result, elapsed_nanoseconds};
         }
     };
 
