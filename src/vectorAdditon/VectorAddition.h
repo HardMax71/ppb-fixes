@@ -98,8 +98,8 @@ namespace ppb {
             for (auto _ : state) {
                 auto [result, time] = vec();
                 benchmark::DoNotOptimize(result);
-                // This time is only used when UseManualTime() is enabled for the
-                state.SetIterationTime(time);
+                // Only used with UseManualTime(); SetIterationTime takes seconds, time is in nanoseconds
+                state.SetIterationTime(time * 1e-9);
 #ifndef PPB_MEASURE_ONLY_KERNEL
                 kernelTime += time;
 #endif
