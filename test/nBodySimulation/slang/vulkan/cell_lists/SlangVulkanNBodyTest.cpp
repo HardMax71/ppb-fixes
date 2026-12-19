@@ -6,7 +6,7 @@
 
 TEST_P(NBodyTest, ImplVulkan_Implementation) {
     const int size = GetParam();
-    this->runTest<ppb::ImplVulkan<float>>(size, EPSILON, CELL_LISTS_ABS_EPSILON);
+    this->runTest<ppb::ImplVulkan<float>>(size, RELATIVE_EPSILON, CELL_LISTS_ABSOLUTE_EPSILON);
 }
 
 TEST_F(NBodyEnergyTest, ImplVulkan_EnergyConservation) {

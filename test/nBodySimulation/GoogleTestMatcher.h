@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cmath>
-
 #include "UtilityFloatArithmetic.h"
 #include "nBodySimulation/Particle.h"
 #include "gmock/gmock.h"
@@ -93,11 +91,7 @@ MATCHER_P(FloatContainter3D, container, "Comparing 3D Containers") {
     return true;
 }
 
-// Two values match if they differ by at most epsilon relative to the larger one, or by at most absEpsilon
-MATCHER_P3(ParticlesEq, container, epsilon, absEpsilon, "Comparing 1D Particle Containers") {
-    const auto near = [&](auto lhs, auto rhs) {
-        return std::abs(lhs - rhs) <= absEpsilon || ppb::util::almostEqualRelative(lhs, rhs, epsilon);
-    };
+MATCHER_P3(ParticlesEq, container, relative_epsilon, absolute_epsilon, "Comparing 1D Particle Containers") {
     if (container.size() != arg.size()) {
         *result_listener << "The container sizes do not match. Sizes: " << container.size() << " != " << arg.size();
         return false;
@@ -105,15 +99,15 @@ MATCHER_P3(ParticlesEq, container, epsilon, absEpsilon, "Comparing 1D Particle C
     for (size_t idx = 0; idx < std::size(container); ++idx) {
         const auto &p1 = container[idx];
         const auto &p2 = arg[idx];
-        if (!(near(p1.getPosition()[0], p2.getPosition()[0]) &&
-            near(p1.getPosition()[1], p2.getPosition()[1]) &&
-            near(p1.getPosition()[2], p2.getPosition()[2]) &&
-            near(p1.getVelocity()[0], p2.getVelocity()[0]) &&
-            near(p1.getVelocity()[1], p2.getVelocity()[1]) &&
-            near(p1.getVelocity()[2], p2.getVelocity()[2]) &&
-            near(p1.getForce()[0], p2.getForce()[0]) &&
-            near(p1.getForce()[1], p2.getForce()[1]) &&
-            near(p1.getForce()[2], p2.getForce()[2]))) {
+        if (!(ppb::util::almostEqualRelative(p1.getPosition()[0], p2.getPosition()[0], relative_epsilon, absolute_epsilon) &&
+            ppb::util::almostEqualRelative(p1.getPosition()[1], p2.getPosition()[1], relative_epsilon, absolute_epsilon) &&
+            ppb::util::almostEqualRelative(p1.getPosition()[2], p2.getPosition()[2], relative_epsilon, absolute_epsilon) &&
+            ppb::util::almostEqualRelative(p1.getVelocity()[0], p2.getVelocity()[0], relative_epsilon, absolute_epsilon) &&
+            ppb::util::almostEqualRelative(p1.getVelocity()[1], p2.getVelocity()[1], relative_epsilon, absolute_epsilon) &&
+            ppb::util::almostEqualRelative(p1.getVelocity()[2], p2.getVelocity()[2], relative_epsilon, absolute_epsilon) &&
+            ppb::util::almostEqualRelative(p1.getForce()[0], p2.getForce()[0], relative_epsilon, absolute_epsilon) &&
+            ppb::util::almostEqualRelative(p1.getForce()[1], p2.getForce()[1], relative_epsilon, absolute_epsilon) &&
+            ppb::util::almostEqualRelative(p1.getForce()[2], p2.getForce()[2], relative_epsilon, absolute_epsilon))) {
                 *result_listener
                     << "The particles at idx = " << idx << " do not match. Values: "
                     << p1 << " != " << p2;
