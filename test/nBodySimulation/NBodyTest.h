@@ -16,6 +16,12 @@ protected:
 
     static constexpr double EPSILON = 1e-2;
 
+    // Cell lists drop the pairs outside the 27 cells around a particle, worth at most 2.9e-8 in a force of end_state
+    static constexpr double CELL_LISTS_ABS_EPSILON = 1e-6;
+
+    // Verlet lists drop the pairs beyond the influence radius of 4, measured up to 1.7e-3 in a force at size 10
+    static constexpr double VERLET_LISTS_ABS_EPSILON = 5e-3;
+
     static constexpr double TIME_STEP = 0.0005;
     static constexpr int ITERATIONS = 1000;
 
@@ -90,7 +96,7 @@ protected:
 
 
     template <typename Implementation>
-    void runTest(const int size, const double epsilon = EPSILON) {
+    void runTest(const int size, const double epsilon = EPSILON, const double absEpsilon = 0.0) {
         using namespace testing;
         using namespace ppb;
 
@@ -98,7 +104,7 @@ protected:
             ParticleSimulationConfig<float> config{static_cast<size_t>(size), ITERATIONS, TIME_STEP};
             Implementation nBodySim{config};
             const auto [actualResult, timings] = nBodySim.simulate(start_state);
-            ASSERT_THAT(actualResult, ParticlesEq(end_state, epsilon));
+            ASSERT_THAT(actualResult, ParticlesEq(end_state, epsilon, absEpsilon));
             return;
         }
 
@@ -108,7 +114,7 @@ protected:
         const auto [expectedResult, timings1] = cppNBodySim();
         const auto [actualResult, timings2]  = otherNBodySim();
 
-        ASSERT_THAT(actualResult, ParticlesEq(expectedResult, epsilon));
+        ASSERT_THAT(actualResult, ParticlesEq(expectedResult, epsilon, absEpsilon));
     }
 };
 

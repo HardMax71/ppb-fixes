@@ -6,7 +6,7 @@
 
 TEST_P(NBodyTest, ImplSlangCuda_Implementation) {
     const int size = GetParam();
-    this->runTest<ppb::ImplSlangCuda<float>>(size);
+    this->runTest<ppb::ImplSlangCuda<float>>(size, EPSILON, VERLET_LISTS_ABS_EPSILON);
 }
 
 TEST_F(NBodyEnergyTest, ImplSlangCuda_EnergyConservation) {
